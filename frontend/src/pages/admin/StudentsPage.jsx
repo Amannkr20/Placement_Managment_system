@@ -8,6 +8,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog'
 import Badge from '../../components/common/Badge'
 import { studentService } from '../../services/studentService'
 import { departmentService } from '../../services/departmentService'
+import { getAssetUrl } from '../../services/api'
 
 export default function StudentsPage() {
   const [students, setStudents] = useState([])
@@ -188,7 +189,7 @@ export default function StudentsPage() {
       render: (val) =>
         val ? (
           <a
-            href={`http://localhost:5000${val}`}
+            href={getAssetUrl(val)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium underline"

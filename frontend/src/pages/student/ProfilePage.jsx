@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 import { studentService } from '../../services/studentService'
 import { authService } from '../../services/authService'
 import { skillService } from '../../services/skillService'
+import { getAssetUrl } from '../../services/api'
 
 export default function StudentProfilePage() {
   const { user } = useAuth()
@@ -234,7 +235,7 @@ export default function StudentProfilePage() {
 
             {profile?.resume_path && (
               <a
-                href={`http://localhost:5000${profile.resume_path}`}
+                href={getAssetUrl(profile.resume_path)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3.5 py-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 bg-white border border-slate-300 rounded-lg shadow-sm transition"
