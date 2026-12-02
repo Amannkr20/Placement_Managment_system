@@ -4,9 +4,10 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const { findUserByEmail, createUser, findUserById } = require('../models/authModel');
-const { createStudent, getStudentByUserId } = require('../models/studentModel');
+const { createStudent, getStudentById } = require('../models/studentModel');
 const { successResponse, errorResponse } = require('../utils/response');
 const { logAudit } = require('../utils/auditLog');
+const { syncToExcelOnline } = require('../services/excelSyncService');
 const db = require('../config/db');
 
 /**
@@ -74,8 +75,17 @@ async function register(req, res, next) {
     }
 
     const {
-      email, password,
-      full_name, enrollment_number, department_id, batch_year,
+      email,
+      password,
+      fullName,
+      full_name,
+      enrollmentNumber,
+      enrollment_number,
+      departmentId,
+      department_id,
+      semester,
+      cgpa,
+      phone,
     } = req.body;
 
     // Check for duplicate email
@@ -90,15 +100,19 @@ async function register(req, res, next) {
     const userId = await createUser(email, passwordHash, 3);
 
     // Create accompanying student record
-    await createStudent({
+    const studentId = await createStudent({
       user_id: userId,
-      full_name,
-      enrollment_number,
-      department_id,
-      batch_year,
+      full_name: fullName || full_name,
+      enrollment_number: enrollmentNumber || enrollment_number,
+      department_id: departmentId || department_id,
+      semester: semester || 8,
+      cgpa: cgpa ?? 0.0,
+      phone: phone || null,
     });
 
+    const createdStudent = await getStudentById(studentId);
     await logAudit(db, userId, 'REGISTER', 'users', userId, null, { email });
+    syncToExcelOnline('INSERT', 'students', createdStudent).catch(() => {});
 
     return successResponse(
       res,
